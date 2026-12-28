@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT — Portfólio de Território</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="index.html"><span>Portfólio de Território</span></a>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+      <nav id="mainNav">
+        <a class="nav-btn" href="index.html">Início</a>
+        <a class="nav-btn active" href="mapa_territorios_mt.html">MT</a>
+        <a class="nav-btn" href="dados.html">Painel de Dados</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-header">
+      <div><h2>Mato Grosso (MT)</h2><p class="card-meta">Edite os cards abaixo com os dados reais do estado.</p></div>
+      <a class="btn btn-outline" href="index.html">← Voltar ao Início</a>
+    </div>
+    <div class="filter-bar"><input type="text" id="stateSearch" class="search-input" placeholder="Buscar congregação..." oninput="filterStateCards()" /></div>
+    <div class="grid-cards">
+      <div class="cong-card" data-title="Congregação n. 20001 MT Exemplo" data-subtitle="Estado: MT" data-img="" data-mymaps="https://www.google.com/maps/d/" data-drive="https://drive.google.com/drive/">
+        <div class="cong-img-wrap"><span class="state-tag">MT</span><img referrerpolicy="no-referrer" src="" alt="Congregação MT" onerror="this.onerror=null;this.src=IMG_FALLBACK;" /></div>
+        <div class="card-body">
+          <div class="card-title">Congregação n. 20001 MT Exemplo</div>
+          <div class="card-actions"><button class="btn btn-primary btn-sm" onclick="openCardModal(this)">Acessar</button><a class="btn btn-outline btn-sm" href="https://www.google.com/maps/d/" target="_blank" rel="noopener">Visualizar</a></div>
+          <div class="share-row"><button class="btn btn-wa btn-sm" onclick="shareWhatsApp('Congregação MT', 'https://www.google.com/maps/d/')">WhatsApp</button><button class="btn btn-outline btn-sm" onclick="copyText('https://www.google.com/maps/d/')">Copiar</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header"><h3 id="modalTitle">Congregação</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <img id="modalImg" class="modal-img" referrerpolicy="no-referrer" src="" alt="Mapa" />
+      <div class="modal-body">
+        <p id="modalSubtitle" class="card-meta"></p>
+        <div class="link-box"><div class="link-box-title">Google MyMaps</div><div class="share-row"><a id="modalMyMapsLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Abrir MyMaps ↗</a><button id="modalMyMapsWa" class="btn btn-wa btn-sm">WhatsApp</button><button id="modalMyMapsCopy" class="btn btn-outline btn-sm">Copiar</button></div></div>
+        <div class="link-box"><div class="link-box-title">Google Drive</div><div class="share-row"><a id="modalDriveLink" href="#" target="_blank" rel="noopener" class="btn btn-accent btn-sm">Abrir Drive ↗</a><button id="modalDriveWa" class="btn btn-wa btn-sm">WhatsApp</button><button id="modalDriveCopy" class="btn btn-outline btn-sm">Copiar</button></div></div>
+        <button class="btn btn-outline" onclick="closeModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast">Link copiado!</div>
+  <footer>Portfólio de Território • MT</footer>
+  <script src="script.js"></script>
+</body>
+</html>

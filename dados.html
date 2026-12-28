@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Dados — Portfólio de Território</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="index.html"><span>Portfólio de Território</span></a>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+      <nav id="mainNav">
+        <a class="nav-btn" href="index.html">Início</a>
+        <a class="nav-btn" href="mapa_territorios_ms.html">Campo Grande (MS)</a>
+        <a class="nav-btn active" href="dados.html">Painel de Dados</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-header">
+      <div>
+        <h2>Painel de Dados</h2>
+        <p class="card-meta">Indicadores consolidados, gráficos e tabela geral.</p>
+      </div>
+      <a class="btn btn-outline" href="index.html">← Voltar ao Início</a>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="chart-grid">
+      <div class="panel"><h3>Congregações por Estado</h3><div class="chart-box"><canvas id="dataBarChart"></canvas></div></div>
+      <div class="panel"><h3>MS vs Outros Estados</h3><div class="chart-box"><canvas id="dataDoughnutChart"></canvas></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-header" style="margin-bottom:0.8rem;">
+        <h3>Tabela Geral</h3>
+        <input type="text" id="tableSearch" class="search-input" style="max-width:300px;" placeholder="Filtrar tabela..." oninput="renderTable()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>UF</th><th>Congregação</th><th>Setor</th><th>Links</th><th>Compartilhar</th></tr></thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Link copiado!</div>
+  <footer>Portfólio de Território</footer>
+  <script src="script.js"></script>
+</body>
+</html>

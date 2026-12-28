@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfólio de Território</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="index.html">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="#10B981" />
+            <path d="M9 12.5L15 9.5L21 12.5L27 9.5V23.5L21 26.5L15 23.5L9 26.5V12.5Z" fill="none" stroke="#0F2942" stroke-width="1.8" opacity="0.55"/>
+            <path d="M18 7.5C14.7 7.5 12 10.1 12 13.4C12 17.6 18 24.5 18 24.5C18 24.5 24 17.6 24 13.4C24 10.1 21.3 7.5 18 7.5Z" fill="#0F2942"/>
+            <circle cx="18" cy="13.4" r="2.4" fill="#34D399"/>
+          </svg>
+        </div>
+        <span>Portfólio de Território</span>
+      </a>
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Abrir menu">☰</button>
+      <nav id="mainNav">
+        <a class="nav-btn active" href="index.html">Início</a>
+        <a class="nav-btn" href="mapa_territorios_ms.html">Campo Grande (MS)</a>
+        <a class="nav-btn" href="dados.html">Painel de Dados</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Portfólio de Território</h1>
+      <p>Plataforma organizada para consulta rápida de mapas de congregações, pastas de apoio no Google Drive e visualização geográfica no Google MyMaps — com acesso direto para compartilhamento via WhatsApp ou link copiado.</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="mapa_territorios_ms.html">Acessar Campo Grande (MS)</a>
+        <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4);" href="dados.html">Abrir Painel de Dados</a>
+      </div>
+    </div>
+
+    <div class="panel brazil-map-panel">
+      <div class="brazil-map-wrap">
+        <svg id="brazilMapSvg" viewBox="0 0 420 400" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa Interativo do Brasil">
+          <path class="br-state active-state" data-uf="AC" d="M35 148 L88 128 L108 158 L72 178 L30 168 Z" />
+          <path class="br-state active-state" data-uf="MT" d="M125 145 L208 148 L215 215 L155 232 L115 192 Z" />
+          <path class="br-state active-state" data-uf="GO" d="M212 182 L265 186 L270 238 L220 250 L205 215 Z" />
+          <path class="br-state active-state ms-state" data-uf="MS" d="M150 235 L208 232 L218 286 L172 308 L142 272 Z" />
+          <path class="br-state active-state" data-uf="SP" d="M218 265 L278 260 L292 296 L232 306 L212 288 Z" />
+          <path class="br-state active-state" data-uf="RN" d="M338 112 L378 106 L390 128 L352 138 Z" />
+        </svg>
+      </div>
+      <div class="map-legend">
+        <h3>Mapa Interativo do Brasil</h3>
+        <p class="card-meta">Passe o mouse sobre os estados destacados ou clique para abrir a página correspondente.</p>
+        <div class="legend-item"><span class="legend-dot" style="background:#10B981;"></span><span><strong>MS (Destaque):</strong> Campo Grande e região</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1E4D7B;"></span><span><strong>AC, MT, GO, SP, RN:</strong> páginas individuais</span></div>
+        <div class="quick-states">
+          <a class="chip" href="mapa_territorios_ac.html">AC</a>
+          <a class="chip" href="mapa_territorios_mt.html">MT</a>
+          <a class="chip" href="mapa_territorios_go.html">GO</a>
+          <a class="chip active" href="mapa_territorios_ms.html">MS</a>
+          <a class="chip" href="mapa_territorios_sp.html">SP</a>
+          <a class="chip" href="mapa_territorios_rn.html">RN</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Regiões Atendidas</h2>
+      <span class="card-meta">Selecione uma região para abrir sua página</span>
+    </div>
+    <div class="grid-cards" id="regionsGrid"></div>
+
+    <div class="panel" style="margin-top:0.5rem;">
+      <div class="section-header" style="margin-bottom:0.75rem;">
+        <h2>Sobre a página</h2>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.94rem;line-height:1.65;">
+        O <strong>Portfólio de Território</strong> centraliza mapas de congregações em páginas individuais por estado, facilitando a atualização manual no GitHub e o acesso rápido ao <strong>Google Drive</strong> e <strong>Google MyMaps</strong>.
+      </p>
+    </div>
+
+    <div class="panel" style="margin-top:1.5rem;">
+      <div class="section-header" style="margin-bottom:0.75rem;">
+        <h2>Dúvidas e Sugestões</h2>
+      </div>
+      <form onsubmit="enviarSugestao(event)" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;">
+          <input type="text" id="fbNome" class="search-input" placeholder="Seu nome (opcional)" />
+          <select id="fbAssunto" class="search-input">
+            <option value="Sugestão de melhoria">Sugestão de melhoria</option>
+            <option value="Dúvida sobre o site">Dúvida sobre o site</option>
+            <option value="Atualizar link / mapa">Atualizar link / mapa</option>
+          </select>
+        </div>
+        <textarea id="fbMensagem" class="search-input" rows="3" placeholder="Escreva sua dúvida ou sugestão..." required></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+          <button type="submit" class="btn btn-wa">Enviar pelo WhatsApp</button>
+          <button type="button" class="btn btn-outline" onclick="copiarSugestao()">Copiar Mensagem</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Link copiado!</div>
+  <div id="mapTooltip" class="map-tooltip"></div>
+
+  <footer>
+    Portfólio de Território • Código aberto sob licença MIT. Mapa do Brasil: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> (CC BY 4.0).
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
