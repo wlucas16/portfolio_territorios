@@ -21,7 +21,7 @@ const IMG_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
 );
 
 // Resumo geral usado no Painel de Dados (dados.html) e nos contadores da Home
-// Atualize estes números ou a lista conforme editar suas páginas mapa_territorios_*.html
+// Funciona como fallback caso a página seja aberta localmente sem servidor (file://)
 const RESUMO_CONGREGACOES = [
   { estado: "MS", numero: "34546", nome: "Colibri", setor: "Campo Grande - Sul", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
   { estado: "MS", numero: "00001", nome: "Exemplo Bairro Norte", setor: "Campo Grande - Norte", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
@@ -32,6 +32,53 @@ const RESUMO_CONGREGACOES = [
   { estado: "SP", numero: "50001", nome: "Congregação SP Exemplo", setor: "SP", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
   { estado: "RN", numero: "60001", nome: "Congregação RN Exemplo", setor: "RN", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" }
 ];
+
+// Lista dinâmica preenchida automaticamente a partir das páginas mapa_territorios_*.html
+let DADOS_CARREGADOS = [...RESUMO_CONGREGACOES];
+
+async function carregarTodosOsCardsAutomatico() {
+  const entradas = Object.values(REGIOES_INFO);
+  try {
+    const resultados = await Promise.all(
+      entradas.map(async (regiao) => {
+        try {
+          const res = await fetch(regiao.arquivo);
+          if (!res.ok) return [];
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const cards = Array.from(doc.querySelectorAll(".cong-card"));
+
+          return cards.map((card) => {
+            const titulo = (card.dataset.title || card.querySelector(".card-title")?.textContent || "").trim();
+            const setorEl = card.querySelector(".sector-tag");
+            const setor = setorEl ? setorEl.textContent.trim() : regiao.sigla;
+            const mymaps = card.dataset.mymaps || "#";
+            const drive = card.dataset.drive || "#";
+
+            return {
+              estado: regiao.sigla,
+              tituloCompleto: titulo,
+              numero: "",
+              nome: titulo,
+              setor,
+              mymaps,
+              drive
+            };
+          });
+        } catch (e) {
+          return [];
+        }
+      })
+    );
+
+    const todos = resultados.flat();
+    if (todos.length > 0) {
+      DADOS_CARREGADOS = todos;
+    }
+  } catch (e) {
+    // Mantém RESUMO_CONGREGACOES como fallback
+  }
+}
 
 const STATE_SVG_PATHS = {
   AC: `<path d="M18 52 L55 30 L95 45 L105 68 L60 72 L20 65 Z" fill="#1E4D7B" stroke="#fff" stroke-width="2.5"/>`,
@@ -149,7 +196,7 @@ function renderRegions() {
   if (!grid) return;
 
   const counts = {};
-  RESUMO_CONGREGACOES.forEach(i => { counts[i.estado] = (counts[i.estado] || 0) + 1; });
+  DADOS_CARREGADOS.forEach(i => { counts[i.estado] = (counts[i.estado] || 0) + 1; });
 
   grid.innerHTML = Object.values(REGIOES_INFO).map(r => `
     <div class="region-card">
@@ -163,7 +210,7 @@ function renderRegions() {
       </div>
       <div class="card-body">
         <div class="card-title">${r.nome}</div>
-        <div class="card-meta">${counts[r.sigla] || 0} congregação(ões) no resumo</div>
+        <div class="card-meta">${counts[r.sigla] || 0} congregação(ões) cadastrada(s)</div>
         <a class="btn ${r.sigla === 'MS' ? 'btn-accent' : 'btn-primary'}" style="margin-top:auto;" href="${r.arquivo}">Acessar</a>
       </div>
     </div>
@@ -175,7 +222,7 @@ function initBrazilMap() {
   if (!wrap) return;
   const tooltip = document.getElementById("mapTooltip");
   const counts = {};
-  RESUMO_CONGREGACOES.forEach(i => { counts[i.estado] = (counts[i.estado] || 0) + 1; });
+  DADOS_CARREGADOS.forEach(i => { counts[i.estado] = (counts[i.estado] || 0) + 1; });
 
   function bindEvents(svgRoot) {
     svgRoot.querySelectorAll(".active-state").forEach(path => {
@@ -254,19 +301,19 @@ function initDataPage() {
   const kpiGrid = document.getElementById("kpiGrid");
   if (!kpiGrid) return;
 
-  const total = RESUMO_CONGREGACOES.length;
-  const msCount = RESUMO_CONGREGACOES.filter(i => i.estado === "MS").length;
+  const total = DADOS_CARREGADOS.length;
+  const msCount = DADOS_CARREGADOS.filter(i => i.estado === "MS").length;
   const outrosCount = total - msCount;
 
   kpiGrid.innerHTML = `
     <div class="kpi-card"><span class="kpi-label">Regiões / Estados</span><span class="kpi-value">${Object.keys(REGIOES_INFO).length}</span><span class="kpi-sub">AC, MT, GO, MS, SP, RN</span></div>
-    <div class="kpi-card"><span class="kpi-label">Total de Congregações</span><span class="kpi-value">${total}</span><span class="kpi-sub">No resumo geral</span></div>
+    <div class="kpi-card"><span class="kpi-label">Total de Congregações</span><span class="kpi-value">${total}</span><span class="kpi-sub">Carregadas automaticamente</span></div>
     <div class="kpi-card"><span class="kpi-label">Mato Grosso do Sul</span><span class="kpi-value">${msCount}</span><span class="kpi-sub">Campo Grande e região</span></div>
     <div class="kpi-card"><span class="kpi-label">Outros Estados</span><span class="kpi-value">${outrosCount}</span><span class="kpi-sub">AC, MT, GO, SP, RN</span></div>
   `;
 
   const labels = Object.keys(REGIOES_INFO);
-  const counts = labels.map(l => RESUMO_CONGREGACOES.filter(i => i.estado === l).length);
+  const counts = labels.map(l => DADOS_CARREGADOS.filter(i => i.estado === l).length);
 
   if (typeof Chart !== "undefined") {
     new Chart(document.getElementById("dataBarChart"), {
@@ -287,9 +334,13 @@ function renderTable() {
   const tbody = document.getElementById("dataTableBody");
   if (!tbody) return;
   const q = (document.getElementById("tableSearch")?.value || "").toLowerCase();
-  const rows = RESUMO_CONGREGACOES.filter(i => `${i.estado} ${i.numero} ${i.nome} ${i.setor}`.toLowerCase().includes(q));
+  const rows = DADOS_CARREGADOS.filter(i => {
+    const label = i.tituloCompleto || `Congregação n. ${i.numero} ${i.nome}`;
+    return `${i.estado} ${label} ${i.setor}`.toLowerCase().includes(q);
+  });
   tbody.innerHTML = rows.map(i => {
-    const title = `Congregação n. ${i.numero} ${i.nome}`;
+    const title = i.tituloCompleto || `Congregação n. ${i.numero} ${i.nome}`;
+    const safeTitle = title.replace(/'/g, "\\'");
     return `
       <tr>
         <td><strong>${i.estado}</strong></td>
@@ -300,7 +351,7 @@ function renderTable() {
           <a href="${i.drive}" target="_blank" rel="noopener" class="btn btn-accent btn-sm">Drive</a>
         </td>
         <td>
-          <button class="btn btn-wa btn-sm" onclick="shareWhatsApp('${title}', '${i.mymaps}')">WhatsApp</button>
+          <button class="btn btn-wa btn-sm" onclick="shareWhatsApp('${safeTitle}', '${i.mymaps}')">WhatsApp</button>
           <button class="btn btn-outline btn-sm" onclick="copyText('${i.mymaps}')">Copiar</button>
         </td>
       </tr>
@@ -308,7 +359,8 @@ function renderTable() {
   }).join("");
 }
 
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
+  await carregarTodosOsCardsAutomatico();
   renderRegions();
   initBrazilMap();
   initDataPage();
