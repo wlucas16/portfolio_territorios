@@ -265,17 +265,6 @@ function renderRegions() {
 
   grid.innerHTML = stateCards + campoGrandeCard + outrosCard;
 }
-          </svg>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">${r.nome}</div>
-        <div class="card-meta">${counts[r.sigla] || 0} congregação(ões) cadastrada(s)</div>
-        <a class="btn ${r.sigla === 'MS' ? 'btn-accent' : 'btn-primary'}" style="margin-top:auto;" href="${r.arquivo}">Acessar</a>
-      </div>
-    </div>
-  `).join("");
-}
 
 function initBrazilMap() {
   const wrap = document.querySelector(".brazil-map-wrap");
