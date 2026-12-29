@@ -198,13 +198,73 @@ function renderRegions() {
   const counts = {};
   DADOS_CARREGADOS.forEach(i => { counts[i.estado] = (counts[i.estado] || 0) + 1; });
 
-  grid.innerHTML = Object.values(REGIOES_INFO).map(r => `
+  const stateCards = Object.values(REGIOES_INFO).map(r => `
     <div class="region-card">
       <div class="region-map-box">
         <span class="region-badge">${r.sigla}</span>
         <div class="region-svg-slot" data-uf="${r.sigla}" style="display:grid;place-items:center;width:130px;height:110px;">
           <svg viewBox="0 0 120 100" width="130" height="110" aria-label="Mapa de ${r.nome}">
             ${STATE_SVG_PATHS[r.sigla] || ""}
+          </svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${r.nome}</div>
+        <div class="card-meta">${counts[r.sigla] || 0} congregação(ões) cadastrada(s)</div>
+        <a class="btn ${r.sigla === 'MS' ? 'btn-accent' : 'btn-primary'}" style="margin-top:auto;" href="${r.arquivo}">Acessar</a>
+      </div>
+    </div>
+  `).join("");
+
+  const campoGrandeCard = `
+    <div class="region-card">
+      <div class="region-map-box" style="background: linear-gradient(135deg, #ECFDF5, #D1FAE5);">
+        <span class="region-badge" style="background: var(--accent);">MS • Capital</span>
+        <div id="cgCardMapSlot" class="region-svg-slot" data-uf="MS" style="display:grid;place-items:center;width:130px;height:110px;">
+          <svg viewBox="0 0 120 100" width="130" height="110" aria-label="Mapa de Campo Grande - MS">
+            ${STATE_SVG_PATHS.MS}
+          </svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Campo Grande (MS)</div>
+        <div class="card-meta">Territórios e congregações da capital</div>
+        <a class="btn btn-accent" style="margin-top:auto;" href="mapa_territorios_campo_grande_ms.html">Acessar</a>
+      </div>
+    </div>
+  `;
+
+  const outrosCard = `
+    <div class="region-card">
+      <div class="region-map-box" style="background: linear-gradient(135deg, #F1F5F9, #E2E8F0);">
+        <span class="region-badge" style="background: var(--primary);">Brasil</span>
+        <div id="outrosCardMapSlot" style="display:grid;place-items:center;width:130px;height:110px;">
+          <svg viewBox="0 0 420 400" width="115" height="105" aria-label="Mapa do Brasil - Outros Territórios">
+            <path d="M125 65 L210 55 L235 125 L155 155 L95 120 Z" fill="#94A3B8" stroke="#fff" stroke-width="6"/>
+            <path d="M210 55 L295 85 L285 155 L235 125 Z" fill="#94A3B8" stroke="#fff" stroke-width="6"/>
+            <path d="M295 85 L370 120 L355 190 L285 155 Z" fill="#94A3B8" stroke="#fff" stroke-width="6"/>
+            <path d="M235 125 L285 155 L295 225 L230 225 Z" fill="#94A3B8" stroke="#fff" stroke-width="6"/>
+            <path d="M230 225 L295 225 L315 275 L255 295 Z" fill="#94A3B8" stroke="#fff" stroke-width="6"/>
+            <path d="M195 305 L245 305 L220 355 L175 340 Z" fill="#94A3B8" stroke="#fff" stroke-width="6"/>
+            <path d="M35 148 L88 128 L108 158 L72 178 L30 168 Z" fill="#1E4D7B" stroke="#fff" stroke-width="6"/>
+            <path d="M125 145 L208 148 L215 215 L155 232 L115 192 Z" fill="#1E4D7B" stroke="#fff" stroke-width="6"/>
+            <path d="M212 182 L265 186 L270 238 L220 250 L205 215 Z" fill="#1E4D7B" stroke="#fff" stroke-width="6"/>
+            <path d="M150 235 L208 232 L218 286 L172 308 L142 272 Z" fill="#10B981" stroke="#fff" stroke-width="6"/>
+            <path d="M218 265 L278 260 L292 296 L232 306 L212 288 Z" fill="#1E4D7B" stroke="#fff" stroke-width="6"/>
+            <path d="M338 112 L378 106 L390 128 L352 138 Z" fill="#1E4D7B" stroke="#fff" stroke-width="6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Outros Territórios</div>
+        <div class="card-meta">Territórios independentes ou agregados</div>
+        <a class="btn btn-primary" style="margin-top:auto;" href="mapa_outros_territorios.html">Acessar</a>
+      </div>
+    </div>
+  `;
+
+  grid.innerHTML = stateCards + campoGrandeCard + outrosCard;
+}
           </svg>
         </div>
       </div>
@@ -292,6 +352,22 @@ function updateRegionCardMaps(realSvg) {
     slot.innerHTML = "";
     slot.appendChild(mini);
   });
+
+  // Atualiza o card "Outros Territórios" com o mapa real completo do Brasil (svg-maps)
+  const outrosSlot = document.getElementById("outrosCardMapSlot");
+  if (outrosSlot) {
+    const brazilClone = realSvg.cloneNode(true);
+    brazilClone.removeAttribute("id");
+    brazilClone.setAttribute("width", "115");
+    brazilClone.setAttribute("height", "105");
+    brazilClone.style.maxWidth = "115px";
+    brazilClone.style.height = "auto";
+    brazilClone.querySelectorAll("path").forEach(p => {
+      p.style.pointerEvents = "none";
+    });
+    outrosSlot.innerHTML = "";
+    outrosSlot.appendChild(brazilClone);
+  }
 }
 
 // =====================================================
