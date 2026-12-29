@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campo Grande (MS) — Portfólio de Território</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2310B981'/%3E%3Cpath d='M9 12.5L15 9.5L21 12.5L27 9.5V23.5L21 26.5L15 23.5L9 26.5V12.5Z' fill='none' stroke='%230F2942' stroke-width='1.8' stroke-linejoin='round' opacity='0.55'/%3E%3Cpath d='M18 7.5C14.7 7.5 12 10.1 12 13.4C12 17.6 18 24.5 18 24.5C18 24.5 24 17.6 24 13.4C24 10.1 21.3 7.5 18 7.5Z' fill='%230F2942'/%3E%3Ccircle cx='18' cy='13.4' r='2.4' fill='%2334D399'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="index.html"><span>Portfólio de Território</span></a>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+      <nav id="mainNav">
+        <a class="nav-btn" href="index.html">Início</a>
+        <a class="nav-btn active" href="mapa_territorios_campo_grande_ms.html">Campo Grande</a>
+        <a class="nav-btn" href="mapa_territorios_ms.html">MS (Interior)</a>
+        <a class="nav-btn" href="dados.html">Painel de Dados</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-header">
+      <div>
+        <h2>Campo Grande (MS)</h2>
+        <p class="card-meta">Territórios e congregações da capital. Edite os cards diretamente neste arquivo.</p>
+      </div>
+      <a class="btn btn-outline" href="index.html">← Voltar ao Início</a>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="stateSearch" class="search-input" placeholder="Buscar congregação de Campo Grande..." oninput="filterStateCards()" />
+    </div>
+
+    <div class="grid-cards">
+      <!-- CARD EDITÁVEL: copie este bloco para adicionar novas congregações de Campo Grande -->
+      <div class="cong-card"
+           data-title="Congregação n. 34546 Colibri"
+           data-subtitle="Campo Grande - MS • Setor: Sul"
+           data-img="https://sites.google.com/sitesv-images-rt/APXyLQeueLA_tSeSEYJrrxqkRVJTQVxYKo13-epr0iFsO2mMsrksz2pW96nYuvNGP9TP261IEE11VL2OB_3AyBwIckVPa4shi-0WC3rbaZphH10ut2HrAs7Fe40XIm2mEvr8otfdYSLqTND_lYZ9adgXWyU2yOtISTMbFivqOmDfgdPVXwC5oqmPOoiFfyJTgirWJZ0os19fscMokb9M9vnn4Eb6kv54osa8JfvfXmvPQe4=w1280"
+           data-mymaps="https://www.google.com/maps/d/"
+           data-drive="https://drive.google.com/drive/">
+        <div class="cong-img-wrap">
+          <span class="state-tag">MS</span>
+          <span class="sector-tag">Sul</span>
+          <img referrerpolicy="no-referrer"
+               src="https://sites.google.com/sitesv-images-rt/APXyLQeueLA_tSeSEYJrrxqkRVJTQVxYKo13-epr0iFsO2mMsrksz2pW96nYuvNGP9TP261IEE11VL2OB_3AyBwIckVPa4shi-0WC3rbaZphH10ut2HrAs7Fe40XIm2mEvr8otfdYSLqTND_lYZ9adgXWyU2yOtISTMbFivqOmDfgdPVXwC5oqmPOoiFfyJTgirWJZ0os19fscMokb9M9vnn4Eb6kv54osa8JfvfXmvPQe4=w1280"
+               alt="Congregação n. 34546 Colibri"
+               onerror="this.onerror=null;this.src=IMG_FALLBACK;" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Congregação n. 34546 Colibri</div>
+          <div class="card-meta">MyMaps &amp; Google Drive disponíveis</div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="openCardModal(this)">Acessar</button>
+            <a class="btn btn-outline btn-sm" href="https://www.google.com/maps/d/" target="_blank" rel="noopener">Visualizar</a>
+          </div>
+          <div class="share-row">
+            <button class="btn btn-wa btn-sm" onclick="shareWhatsApp('Congregação n. 34546 Colibri', 'https://www.google.com/maps/d/')">WhatsApp</button>
+            <button class="btn btn-outline btn-sm" onclick="copyText('https://www.google.com/maps/d/')">Copiar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header"><h3 id="modalTitle">Congregação</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <img id="modalImg" class="modal-img" referrerpolicy="no-referrer" src="" alt="Mapa do Território" />
+      <div class="modal-body">
+        <p id="modalSubtitle" class="card-meta"></p>
+        <div class="link-box"><div class="link-box-title">Google MyMaps</div><div class="share-row"><a id="modalMyMapsLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Abrir MyMaps ↗</a><button id="modalMyMapsWa" class="btn btn-wa btn-sm">WhatsApp</button><button id="modalMyMapsCopy" class="btn btn-outline btn-sm">Copiar</button></div></div>
+        <div class="link-box"><div class="link-box-title">Google Drive</div><div class="share-row"><a id="modalDriveLink" href="#" target="_blank" rel="noopener" class="btn btn-accent btn-sm">Abrir Drive ↗</a><button id="modalDriveWa" class="btn btn-wa btn-sm">WhatsApp</button><button id="modalDriveCopy" class="btn btn-outline btn-sm">Copiar</button></div></div>
+        <button class="btn btn-outline" onclick="closeModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Link copiado!</div>
+  <footer>Portfólio de Território • Campo Grande (MS)</footer>
+  <script src="script.js"></script>
+</body>
+</html>
