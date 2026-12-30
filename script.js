@@ -140,7 +140,8 @@ function montarTextoSugestao() {
 
 function enviarSugestao(event) {
   event.preventDefault();
-  window.open(`https://wa.me/?text=${encodeURIComponent(montarTextoSugestao())}`, "_blank", "noopener");
+  const numeroDestino = "5567992832050";
+  window.open(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(montarTextoSugestao())}`, "_blank", "noopener");
   showToast("Abrindo WhatsApp com sua mensagem...");
 }
 
