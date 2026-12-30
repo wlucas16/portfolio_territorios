@@ -10,39 +10,25 @@ const REGIOES_INFO = {
   RN: { nome: "Rio Grande do Norte", sigla: "RN", arquivo: "mapa_territorios_rn.html" }
 };
 
-// Placeholder automático caso uma imagem externa falhe
-const IMG_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
-    <rect width='640' height='360' fill='#E2E8F0'/>
-    <rect x='24' y='24' width='592' height='312' rx='16' fill='#F8FAFC' stroke='#CBD5E1' stroke-width='2' stroke-dasharray='8 8'/>
-    <text x='320' y='175' font-family='Arial, sans-serif' font-size='22' font-weight='bold' fill='#0F2942' text-anchor='middle'>Mapa do Território</text>
-    <text x='320' y='208' font-family='Arial, sans-serif' font-size='14' fill='#64748B' text-anchor='middle'>Adicione o link da imagem no HTML</text>
-  </svg>`
-);
-
-// Resumo geral usado no Painel de Dados (dados.html) e nos contadores da Home
-// Funciona como fallback caso a página seja aberta localmente sem servidor (file://)
-const RESUMO_CONGREGACOES = [
-  { estado: "MS", numero: "34546", nome: "Colibri", setor: "Campo Grande - Sul", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "MS", numero: "00001", nome: "Exemplo Bairro Norte", setor: "Campo Grande - Norte", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "MS", numero: "00002", nome: "Exemplo Bairro Leste", setor: "Campo Grande - Leste", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "AC", numero: "10001", nome: "Congregação AC Exemplo", setor: "AC", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "MT", numero: "20001", nome: "Congregação MT Exemplo", setor: "MT", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "GO", numero: "30001", nome: "Congregação GO Exemplo", setor: "GO", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "SP", numero: "50001", nome: "Congregação SP Exemplo", setor: "SP", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" },
-  { estado: "RN", numero: "60001", nome: "Congregação RN Exemplo", setor: "RN", mymaps: "https://www.google.com/maps/d/", drive: "https://drive.google.com/drive/" }
+// Páginas extras lidas automaticamente pelo Painel de Dados e contadores
+const PAGINAS_EXTRAS = [
+  { chave: "CG", estado: "MS", nome: "Campo Grande (MS)", setorPadrao: "Campo Grande", arquivo: "mapa_territorios_campo_grande_ms.html" },
+  { chave: "OUTROS", estado: "OUTROS", nome: "Outros Territórios", setorPadrao: "Outros", arquivo: "mapa_outros_territorios.html" }
 ];
 
 // Lista dinâmica preenchida automaticamente a partir das páginas mapa_territorios_*.html
 let DADOS_CARREGADOS = [...RESUMO_CONGREGACOES];
 
 async function carregarTodosOsCardsAutomatico() {
-  const entradas = Object.values(REGIOES_INFO);
+  const entradas = [
+    ...Object.values(REGIOES_INFO).map((r) => ({ ...r, chave: r.sigla, estado: r.sigla, setorPadrao: r.sigla })),
+    ...PAGINAS_EXTRAS
+  ];
   try {
     const resultados = await Promise.all(
-      entradas.map(async (regiao) => {
+      entradas.map(async (origem) => {
         try {
-          const res = await fetch(regiao.arquivo);
+          const res = await fetch(origem.arquivo);
           if (!res.ok) return [];
           const html = await res.text();
           const doc = new DOMParser().parseFromString(html, "text/html");
@@ -51,12 +37,17 @@ async function carregarTodosOsCardsAutomatico() {
           return cards.map((card) => {
             const titulo = (card.dataset.title || card.querySelector(".card-title")?.textContent || "").trim();
             const setorEl = card.querySelector(".sector-tag");
-            const setor = setorEl ? setorEl.textContent.trim() : regiao.sigla;
+            const stateEl = card.querySelector(".state-tag");
+            const estadoCard = stateEl ? stateEl.textContent.trim() : origem.estado;
+            const setor = origem.chave === "CG"
+              ? "Campo Grande"
+              : (setorEl ? setorEl.textContent.trim() : origem.setorPadrao);
             const mymaps = card.dataset.mymaps || "#";
             const drive = card.dataset.drive || "#";
 
             return {
-              estado: regiao.sigla,
+              estado: estadoCard,
+              categoria: origem.chave,
               tituloCompleto: titulo,
               numero: "",
               nome: titulo,
@@ -367,28 +358,68 @@ function initDataPage() {
   if (!kpiGrid) return;
 
   const total = DADOS_CARREGADOS.length;
-  const msCount = DADOS_CARREGADOS.filter(i => i.estado === "MS").length;
-  const outrosCount = total - msCount;
+  const cgCount = DADOS_CARREGADOS.filter(i => i.categoria === "CG" || i.setor === "Campo Grande").length;
+  const outrosEstadosCount = DADOS_CARREGADOS.filter(i => i.categoria !== "CG" && i.categoria !== "OUTROS" && i.setor !== "Campo Grande").length;
+  const outrosTerritoriosCount = DADOS_CARREGADOS.filter(i => i.categoria === "OUTROS" || i.setor === "Outros").length;
 
   kpiGrid.innerHTML = `
     <div class="kpi-card"><span class="kpi-label">Regiões / Estados</span><span class="kpi-value">${Object.keys(REGIOES_INFO).length}</span><span class="kpi-sub">AC, MT, GO, MS, SP, RN</span></div>
     <div class="kpi-card"><span class="kpi-label">Total de Congregações</span><span class="kpi-value">${total}</span><span class="kpi-sub">Carregadas automaticamente</span></div>
-    <div class="kpi-card"><span class="kpi-label">Mato Grosso do Sul</span><span class="kpi-value">${msCount}</span><span class="kpi-sub">Campo Grande e região</span></div>
-    <div class="kpi-card"><span class="kpi-label">Outros Estados</span><span class="kpi-value">${outrosCount}</span><span class="kpi-sub">AC, MT, GO, SP, RN</span></div>
+    <div class="kpi-card"><span class="kpi-label">Campo Grande (MS)</span><span class="kpi-value" style="color: var(--accent-dark);">${cgCount}</span><span class="kpi-sub">Capital em destaque</span></div>
+    <div class="kpi-card"><span class="kpi-label">Interior &amp; Outros</span><span class="kpi-value">${outrosEstadosCount + outrosTerritoriosCount}</span><span class="kpi-sub">Estados e outros territórios</span></div>
   `;
 
-  const labels = Object.keys(REGIOES_INFO);
-  const counts = labels.map(l => DADOS_CARREGADOS.filter(i => i.estado === l).length);
+  // Gráfico de barras: inclui "Campo Grande (MS)" com cor diferente (Verde Esmeralda)
+  const labels = ["AC", "MT", "GO", "MS (Interior)", "Campo Grande (MS)", "SP", "RN", "Outros"];
+  const counts = [
+    DADOS_CARREGADOS.filter(i => i.categoria === "AC").length,
+    DADOS_CARREGADOS.filter(i => i.categoria === "MT").length,
+    DADOS_CARREGADOS.filter(i => i.categoria === "GO").length,
+    DADOS_CARREGADOS.filter(i => i.categoria === "MS").length,
+    cgCount,
+    DADOS_CARREGADOS.filter(i => i.categoria === "SP").length,
+    DADOS_CARREGADOS.filter(i => i.categoria === "RN").length,
+    outrosTerritoriosCount
+  ];
+  const barColors = [
+    "#1E4D7B", // AC
+    "#1E4D7B", // MT
+    "#1E4D7B", // GO
+    "#3B82F6", // MS (Interior)
+    "#10B981", // Campo Grande (MS) — cor de destaque da capital
+    "#1E4D7B", // SP
+    "#1E4D7B", // RN
+    "#64748B"  // Outros Territórios
+  ];
 
   if (typeof Chart !== "undefined") {
     new Chart(document.getElementById("dataBarChart"), {
       type: "bar",
-      data: { labels, datasets: [{ label: "Congregações", data: counts, backgroundColor: "#1E4D7B", borderRadius: 8 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      data: {
+        labels,
+        datasets: [{
+          label: "Congregações",
+          data: counts,
+          backgroundColor: barColors,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
     });
     new Chart(document.getElementById("dataDoughnutChart"), {
       type: "doughnut",
-      data: { labels: ["MS (Campo Grande)", "Outros Estados"], datasets: [{ data: [msCount, outrosCount], backgroundColor: ["#10B981", "#0F2942"] }] },
+      data: {
+        labels: ["Campo Grande (MS)", "Estados / MS Interior", "Outros Territórios"],
+        datasets: [{
+          data: [cgCount, outrosEstadosCount, outrosTerritoriosCount],
+          backgroundColor: ["#10B981", "#0F2942", "#64748B"]
+        }]
+      },
       options: { responsive: true, maintainAspectRatio: false }
     });
   }
