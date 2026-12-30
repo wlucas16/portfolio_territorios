@@ -16,6 +16,19 @@ const PAGINAS_EXTRAS = [
   { chave: "OUTROS", estado: "OUTROS", nome: "Outros Territórios", setorPadrao: "Outros", arquivo: "mapa_outros_territorios.html" }
 ];
 
+// Placeholder automático (SVG) caso alguma imagem falhe ao carregar
+const IMG_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
+    <rect width='640' height='360' fill='#E2E8F0'/>
+    <rect x='24' y='24' width='592' height='312' rx='16' fill='#F8FAFC' stroke='#CBD5E1' stroke-width='2' stroke-dasharray='8 8'/>
+    <text x='320' y='175' font-family='Arial, sans-serif' font-size='22' font-weight='bold' fill='#0F2942' text-anchor='middle'>Mapa do Território</text>
+    <text x='320' y='208' font-family='Arial, sans-serif' font-size='14' fill='#64748B' text-anchor='middle'>Adicione o link da imagem no HTML</text>
+  </svg>`
+);
+
+// Fallback vazio (os dados reais são carregados automaticamente das páginas mapa_territorios_*.html)
+const RESUMO_CONGREGACOES = [];
+
 // Lista dinâmica preenchida automaticamente a partir das páginas mapa_territorios_*.html
 let DADOS_CARREGADOS = [...RESUMO_CONGREGACOES];
 
